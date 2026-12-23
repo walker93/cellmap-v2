@@ -67,12 +67,12 @@
         "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
         "feature": {
             "type": "object",
-            "required": ["type", "id", "geometry", "properties"],
+            "required": ["type", "geometry", "properties"],
             "properties": {
                 "type": { "const": "Feature" },
                 "id": {
-                    "description": "Required and unique in the file. Without it a cell cannot be linked to its coverage and the file fails to open.",
-                    "type": "string",
+                    "description": "Recommended, and unique in the file. The app makes one up for a feature without it, and gives a new one to a repeated id.",
+                    "type": ["string", "number"],
                     "minLength": 1
                 },
                 "geometry": { "$ref": "#/$defs/geometry" },

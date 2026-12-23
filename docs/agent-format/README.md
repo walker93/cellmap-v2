@@ -41,8 +41,10 @@ Both ways **replace** what is on the map when they are opened.
 
 ## Rules that matter
 
-1. **Every feature has an `id`**: a non-empty string, unique in the file
-   (`"cell-1"`, `"poi-3"`). A cell without one makes the file fail to open.
+1. **Give every feature an `id`**: a non-empty string, unique in the file
+   (`"cell-1"`, `"poi-3"`). The app makes one up for a feature that has none,
+   and gives a new one to a repeated id, but the file is easier to edit again
+   later when each feature keeps its own.
 2. **Coordinates are `[longitude, latitude]`**, longitude first, in decimal
    degrees (WGS84). Milan is `[9.19, 45.46]`, not `[45.46, 9.19]`.
 3. **Cell field names are case-sensitive**: `Radius`, `Angle1`, `Angle2` with a

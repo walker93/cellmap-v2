@@ -2,11 +2,8 @@
 //
 // The app's importers trust what they read: loadFeatures (towerState.js) does not
 // run validateTowerFields, so a cell with a string radius or a missing opacity
-// opens without complaint and simply draws no sector, and a feature without an
-// `id` makes the open fail outright (draw.add works on a copy of the collection,
-// so the id it assigns never reaches the loop that links each cell to its
-// sector). That is fine for files the app wrote itself and a trap for anything
-// else. This module says, in words an agent can act on, what is wrong with a
+// opens without complaint and simply draws no sector. That is fine for files
+// the app wrote itself and a trap for anything else. This module says, in words an agent can act on, what is wrong with a
 // file and where — see docs/agent-format.md for the format itself.
 //
 // Pure and DOM-free: the same checks serve the test suite and scripts/cellmap.js.
@@ -240,15 +237,22 @@ export function validateFeatureCollection(collection, { icons } = {}) {
             return;
         }
 
-        if (typeof feature.id !== 'string' || feature.id.trim() === '') {
-            report.error(
-                'needs an "id": a non-empty string, unique in the file. Without one the ' +
-                    'app cannot link a cell to its coverage and the file fails to open.',
+        // The app copes with both of these (it makes up an id; see withUsableIds in
+        // towerState.js), but a file with its own unique ids is one that can be
+        // extracted, edited and packed again with every feature still recognisable.
+        const id = typeof feature.id === 'number' ? String(feature.id) : feature.id;
+        if (typeof id !== 'string' || id.trim() === '') {
+            report.warn(
+                'has no "id"; the app will make one up. Give each feature a unique ' +
+                    'string id so it can be found again when the file is edited.',
             );
-        } else if (seen.has(feature.id)) {
-            report.error(`has the same id as features[${seen.get(feature.id)}].`);
+        } else if (seen.has(id)) {
+            report.warn(
+                `has the same id as features[${seen.get(id)}]; the app will give this ` +
+                    'one a new id. Make the ids unique.',
+            );
         } else {
-            seen.set(feature.id, index);
+            seen.set(id, index);
         }
 
         checkGeometry(feature.geometry, report);

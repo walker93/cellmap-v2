@@ -101,6 +101,51 @@ export function linkTowerSector(id, sectors) {
     linkSectors(id, sectors);
 }
 
+// Random, like the ids MapboxDraw makes for features drawn by hand. randomUUID
+// needs a secure context, which the deployed site and localhost both are; the
+// fallback is only there so a file still opens anywhere else.
+function newFeatureId() {
+    if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+        return globalThis.crypto.randomUUID().replace(/-/g, '');
+    }
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+/**
+ * Give every feature an id the rest of the app can use, before any of them is
+ * stored. Files the app wrote always have one; a file written by hand or by a
+ * script (see docs/agent-format) may not, and two faults followed from that:
+ *
+ *  - No id: draw.add makes one up, but on its own copy of the collection, so the
+ *    feature in hand still had none and linking a cell to its sector threw —
+ *    the whole file failed to open. A hidden POI never even reaches draw.add,
+ *    and without an id it could not be shown again from the table.
+ *  - The same id twice: draw.add treats the second as an update of the first,
+ *    so one of the two features silently disappeared.
+ *
+ * A numeric id is kept, as text: the table hands ids back from the DOM as
+ * strings, and draw.get('5') does not find a feature stored under 5.
+ * Features are copied only when their id changes; the rest pass through as is.
+ *
+ * @param {object[]} features
+ * @returns {object[]}
+ */
+function withUsableIds(features) {
+    const seen = new Set();
+    return features.map((feature) => {
+        const given = feature && feature.id;
+        let id =
+            typeof given === 'number' && Number.isFinite(given)
+                ? String(given)
+                : typeof given === 'string' && given !== ''
+                  ? given
+                  : null;
+        if (id === null || seen.has(id)) id = newFeatureId();
+        seen.add(id);
+        return id === given ? feature : { ...feature, id };
+    });
+}
+
 function isCell(feature) {
     return Boolean(feature.properties && feature.properties.marker === 'cell');
 }
@@ -119,10 +164,13 @@ function isCell(feature) {
  * Shared by the GeoJSON importer and the project opener; both call deleteAll()
  * first, since this adds to the current state rather than replacing it.
  *
+ * A file the app did not write may give a feature no id, or the same id twice;
+ * see {@link withUsableIds} for why both are fixed up before anything else.
+ *
  * @param {object} featureCollection A GeoJSON FeatureCollection.
  */
 export function loadFeatures(featureCollection) {
-    const features = (featureCollection && featureCollection.features) || [];
+    const features = withUsableIds((featureCollection && featureCollection.features) || []);
     const inDrawStore = [];
     for (const feature of features) {
         if (feature.properties && feature.properties.hidden && !isCell(feature)) {

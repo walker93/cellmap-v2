@@ -289,6 +289,61 @@ describe('loadFeatures', () => {
         expect(map.getFilter('sectors')).toEqual(['all', ['!=', ['get', 'towerid'], 't2']]);
     });
 
+    it('opens a file whose features have no id, and links each cell to its sector', () => {
+        const noId = (feature) => {
+            const copy = { ...feature, properties: { ...feature.properties } };
+            delete copy.id;
+            delete copy.properties.id;
+            return copy;
+        };
+        const input = {
+            type: 'FeatureCollection',
+            features: [noId(cell('t1')), noId(cell('t2')), noId(point('p1'))],
+        };
+        expect(() => towerState.loadFeatures(input)).not.toThrow();
+
+        const stored = draw.getAll().features;
+        expect(stored).toHaveLength(3);
+        const ids = stored.map((f) => f.id);
+        expect(new Set(ids).size).toBe(3);
+        for (const tower of stored.filter((f) => f.properties.marker === 'cell')) {
+            expect(tower.properties.id).toBe(tower.id);
+            expect(getSectorsByTowerId(tower.id)).toHaveLength(1);
+        }
+        // the caller's collection is left as it was
+        expect(input.features[0].id).toBeUndefined();
+    });
+
+    it('gives a hidden POI without an id one, so it can be shown again', () => {
+        const hidden = point('x', { hidden: true });
+        delete hidden.id;
+        towerState.loadFeatures({ type: 'FeatureCollection', features: [hidden] });
+
+        const [restored] = getHiddenPois();
+        expect(typeof restored.id).toBe('string');
+        expect(restored.id).not.toBe('');
+    });
+
+    it('keeps both features when a file uses the same id twice', () => {
+        towerState.loadFeatures({
+            type: 'FeatureCollection',
+            features: [cell('t1'), cell('t1'), point('t1')],
+        });
+
+        const stored = draw.getAll().features;
+        expect(stored).toHaveLength(3);
+        // the first one keeps its id; the others get new ones
+        expect(draw.get('t1').properties.marker).toBe('cell');
+        expect(getSectors().features).toHaveLength(2);
+        expect(new Set(getSectors().features.map((s) => s.properties.towerid)).size).toBe(2);
+    });
+
+    it('keeps a numeric id, as text', () => {
+        towerState.loadFeatures({ type: 'FeatureCollection', features: [cell(5)] });
+        expect(draw.get('5')).not.toBeUndefined();
+        expect(getSectorsByTowerId('5')).toHaveLength(1);
+    });
+
     it('accepts an empty or absent collection', () => {
         expect(() =>
             towerState.loadFeatures({ type: 'FeatureCollection', features: [] }),

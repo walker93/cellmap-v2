@@ -468,14 +468,18 @@ describe('files written outside the app', () => {
         expect(forCell('poi-1')).toHaveLength(0);
     });
 
-    it('cannot open a cell without an id, which is why the format requires one', async () => {
+    it('opens a file whose features have no ids', async () => {
         const features = example();
-        delete features.features[0].id;
+        for (const feature of features.features) delete feature.id;
 
-        // draw.add assigns an id to its own copy only; the cell in hand still has none
-        await expect(project.loadProjectArchive(await minimalProject(features))).rejects.toThrow(
-            TypeError,
-        );
+        await project.loadProjectArchive(await minimalProject(features));
+
+        const stored = [...drawStore.values()];
+        expect(stored).toHaveLength(3);
+        const cells = stored.filter((f) => f.properties.marker === 'cell');
+        for (const cell of cells) {
+            expect(getSectors().features.some((s) => s.properties.towerid === cell.id)).toBe(true);
+        }
     });
 });
 

@@ -45,10 +45,17 @@ describe('validateFeatureCollection', () => {
         expect(check({ type: 'FeatureCollection' }).errors[0]).toMatch(/array/);
     });
 
-    it('requires a unique string id on every feature', () => {
-        const { errors } = check(collection(cell({}, { id: undefined }), poi(), poi()));
-        expect(errors[0]).toMatch(/^features\[0\]: needs an "id"/);
-        expect(errors[1]).toMatch(/^features\[2\] \(id "p1"\): has the same id as features\[1\]/);
+    it('warns about a missing or repeated id, which the app replaces', () => {
+        const { errors, warnings } = check(collection(cell({}, { id: undefined }), poi(), poi()));
+        expect(errors).toEqual([]);
+        expect(warnings[0]).toMatch(/^features\[0\]: has no "id"/);
+        expect(warnings[1]).toMatch(/^features\[2\] \(id "p1"\): has the same id as features\[1\]/);
+    });
+
+    it('treats a numeric id like the app does, as the same id in text', () => {
+        const { warnings } = check(collection(cell({}, { id: 5 }), poi({}, { id: '5' })));
+        expect(warnings).toHaveLength(1);
+        expect(warnings[0]).toMatch(/same id/);
     });
 
     it('names the right key when a cell uses the CSV spelling', () => {
