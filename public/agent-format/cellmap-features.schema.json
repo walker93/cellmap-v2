@@ -1,8 +1,8 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://github.com/walker93/cellmap-v2/docs/agent-format/cellmap-features.schema.json",
+    "$id": "https://alexcortinovis.tech/cellmapdesigner/agent-format/cellmap-features.schema.json",
     "title": "Cell Map Designer features",
-    "description": "The GeoJSON that Cell Map Designer opens: a .geojson file for Project > Import GeoJSON, or features.geojson inside a .cellmap project. See README.md in this folder. The schema covers shape and types; node scripts/cellmap.js validate also checks unique ids, icon names and the cell identity codes.",
+    "description": "The GeoJSON that Cell Map Designer opens: a .geojson file for Project > Import GeoJSON, or features.geojson inside a .cellmap project. Format document: https://alexcortinovis.tech/cellmapdesigner/llms-full.txt. The schema covers shape and types; the repository tool scripts/cellmap.js validate also checks unique ids, icon names and the cell identity codes.",
     "type": "object",
     "required": ["type", "features"],
     "properties": {

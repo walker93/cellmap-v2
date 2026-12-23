@@ -437,14 +437,14 @@ describe('archive round trip', () => {
     });
 });
 
-// docs/agent-format.md tells agents and scripts how to write a project by hand.
+// public/llms-full.txt tells agents and scripts how to write a project by hand.
 // These pin down that what it documents really opens: the example file, inside
 // the smallest manifest the document says is enough.
 describe('files written outside the app', () => {
     const example = () =>
         JSON.parse(
             // resolved from the repo root: this suite stubs the global URL
-            readFileSync(resolve('docs/agent-format/example.geojson'), 'utf8'),
+            readFileSync(resolve('public/agent-format/example.geojson'), 'utf8'),
         );
 
     async function minimalProject(features) {

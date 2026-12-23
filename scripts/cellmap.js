@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Command-line helper for writing Cell Map Designer files outside the app — by
-// hand, from a script, or by an AI agent. See docs/agent-format.md.
+// hand, from a script, or by an AI agent. See public/llms-full.txt, published as /cellmapdesigner/llms-full.txt.
 //
 //   node scripts/cellmap.js validate <file.geojson|file.cellmap>
 //   node scripts/cellmap.js pack <features.geojson> <out.cellmap> [options]
@@ -223,7 +223,7 @@ switch (command) {
     default:
         console.log(
             'Usage: node scripts/cellmap.js validate|pack|extract|icons ...\n' +
-                'See docs/agent-format.md.',
+                'Format: https://alexcortinovis.tech/cellmapdesigner/llms-full.txt',
         );
         process.exitCode = command ? 2 : 0;
 }

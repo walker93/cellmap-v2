@@ -1,0 +1,20 @@
+# Cell Map Designer
+
+> Web app for drawing mobile-network cells, with their estimated coverage sectors, and points of interest on a map. Maps can be written outside the app, as a GeoJSON file or a .cellmap project, and opened with Project > Import GeoJSON or Project > Open project.
+
+Use this when a user asks you to put a few cells or places from an operator's records on a Cell Map Designer map. Read the format document first: the cell fields are case-sensitive (`Radius`, `Angle1`, `Angle2`), coordinates are `[longitude, latitude]`, identity codes (MCC, MNC, LAC, Cell ID) are strings, and coverage sectors are never written to the file because the app draws them from each cell's fields. Never invent a coordinate, azimuth, beam width or radius the records do not give.
+
+The app runs entirely in the browser and has no API: you produce a file, and the user opens it in the app.
+
+## Docs
+
+- [Map file format](https://alexcortinovis.tech/cellmapdesigner/llms-full.txt): the full format, its rules, the azimuth-to-angle conversion, and instructions to follow when writing a file
+- [JSON Schema](https://alexcortinovis.tech/cellmapdesigner/agent-format/cellmap-features.schema.json): JSON Schema (draft 2020-12) of the GeoJSON features file
+- [Example](https://alexcortinovis.tech/cellmapdesigner/agent-format/example.geojson): two cells and one point of interest
+- [Icon catalogue](https://alexcortinovis.tech/cellmapdesigner/images/icons/icons.json): the icons a point of interest can use; the key is the `icon` value, `category` is the `icon_category`
+
+## Optional
+
+- [Guide for people](https://alexcortinovis.tech/cellmapdesigner/agents.html): the same format document as a web page
+- [Command-line tool](https://github.com/walker93/cellmap-v2/blob/main/scripts/cellmap.js): validates a file, builds a .cellmap and searches the icons; needs Node.js and a checkout of the repository
+- [Source code](https://github.com/walker93/cellmap-v2): the app itself

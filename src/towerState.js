@@ -114,7 +114,7 @@ function newFeatureId() {
 /**
  * Give every feature an id the rest of the app can use, before any of them is
  * stored. Files the app wrote always have one; a file written by hand or by a
- * script (see docs/agent-format) may not, and two faults followed from that:
+ * script (see public/llms-full.txt) may not, and two faults followed from that:
  *
  *  - No id: draw.add makes one up, but on its own copy of the collection, so the
  *    feature in hand still had none and linking a cell to its sector threw —

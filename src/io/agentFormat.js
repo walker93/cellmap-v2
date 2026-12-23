@@ -4,7 +4,7 @@
 // run validateTowerFields, so a cell with a string radius or a missing opacity
 // opens without complaint and simply draws no sector. That is fine for files
 // the app wrote itself and a trap for anything else. This module says, in words an agent can act on, what is wrong with a
-// file and where — see docs/agent-format.md for the format itself.
+// file and where — see public/llms-full.txt for the format itself.
 //
 // Pure and DOM-free: the same checks serve the test suite and scripts/cellmap.js.
 // It deliberately reuses the form's own rules (validateTowerFields,

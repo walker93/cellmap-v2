@@ -5,7 +5,7 @@ import { validateFeatureCollection, validateManifest } from './agentFormat.js';
 
 const icons = JSON.parse(readFileSync(resolve('public/images/icons/icons.json'), 'utf8'));
 const example = () =>
-    JSON.parse(readFileSync(resolve('docs/agent-format/example.geojson'), 'utf8'));
+    JSON.parse(readFileSync(resolve('public/agent-format/example.geojson'), 'utf8'));
 
 const collection = (...features) => ({ type: 'FeatureCollection', features });
 
