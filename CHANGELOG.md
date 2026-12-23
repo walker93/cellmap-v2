@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - record a cell's network identity (Cell ID / LAC / MCC-MNC / type) [`130a532`](https://github.com/walker93/cellmap-v2/commit/130a532)
 
 ### Bug Fixes
+- :bug: serve agents.html without a redirect that escapes the proxy [`0dea8b8`](https://github.com/walker93/cellmap-v2/commit/0dea8b8)
 - :bug: open files whose features have no id or repeat one [`a128053`](https://github.com/walker93/cellmap-v2/commit/a128053)
 - :bug: put the sectors back in the exported image [`96ee2ae`](https://github.com/walker93/cellmap-v2/commit/96ee2ae)
 - one label per distance ring, and a quieter line [`cee0a47`](https://github.com/walker93/cellmap-v2/commit/cee0a47)
@@ -27,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - stop the KML export outlining every sector, and crashing on unset fields [`581c222`](https://github.com/walker93/cellmap-v2/commit/581c222)
 
 ### Documentation
+- :robot: changelog file generated [`b4a0d78`](https://github.com/walker93/cellmap-v2/commit/b4a0d78)
 - :robot: changelog file generated [`21701e8`](https://github.com/walker93/cellmap-v2/commit/21701e8)
 - :memo: Edit screenshot and links in readme [`490222a`](https://github.com/walker93/cellmap-v2/commit/490222a)
 - :robot: changelog file generated [`16a19a6`](https://github.com/walker93/cellmap-v2/commit/16a19a6)
