@@ -42,3 +42,15 @@ describe('agents.html', () => {
         expect(footer).toContain('href="agents.html"');
     });
 });
+
+describe('wrangler.jsonc', () => {
+    // See the comments in wrangler.jsonc: behind the /cellmapdesigner/ proxy a
+    // redirect from this Worker escapes to the other site, and the default HTML
+    // handling redirects /agents.html to /agents. That is how the footer link
+    // first went live as a 404.
+    it('serves pages under their exact path, without redirects', () => {
+        const config = readFileSync(resolve('wrangler.jsonc'), 'utf8');
+        expect(config).toMatch(/"html_handling":\s*"none"/);
+        expect(config).toMatch(/"not_found_handling":\s*"single-page-application"/);
+    });
+});

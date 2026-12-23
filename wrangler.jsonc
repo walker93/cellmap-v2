@@ -6,5 +6,18 @@
     "compatibility_date": "2024-09-23",
     "assets": {
         "directory": "./dist",
+        // This Worker is only ever reached through the redirect Worker on
+        // alexcortinovis.tech, which maps /cellmapdesigner/* onto this Worker's
+        // root (see vite.config.js). Any redirect this Worker sends carries a
+        // path like "/agents", which the browser resolves against
+        // alexcortinovis.tech, outside /cellmapdesigner/, landing on the other
+        // site's 404. The default html_handling ("auto-trailing-slash") sends
+        // exactly such redirects, /agents.html -> /agents and /index.html -> /,
+        // so pages are served under their exact path instead.
+        "html_handling": "none",
+        // ...which on its own would stop "/" from serving index.html. Falling
+        // back to index.html for anything not found restores that. The cost is
+        // that a missing path shows the app rather than a 404.
+        "not_found_handling": "single-page-application",
     },
 }
