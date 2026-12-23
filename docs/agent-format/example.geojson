@@ -1,0 +1,57 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "type": "Feature",
+            "id": "cell-1",
+            "geometry": { "type": "Point", "coordinates": [9.19, 45.4642] },
+            "properties": {
+                "marker": "cell",
+                "name": "Example cell, sector A",
+                "description": "Azimuth 120°, beam width 120°",
+                "fill": "#e6194b",
+                "opacity": 0.2,
+                "Radius": 2,
+                "Angle1": 60,
+                "Angle2": 180,
+                "gradient": false,
+                "rings": true,
+                "mcc": "222",
+                "mnc": "01",
+                "lac": "12345",
+                "cellId": "1234567",
+                "cellType": "macro"
+            }
+        },
+        {
+            "type": "Feature",
+            "id": "cell-2",
+            "geometry": { "type": "Point", "coordinates": [9.205, 45.47] },
+            "properties": {
+                "marker": "cell",
+                "name": "Example cell, omnidirectional",
+                "description": "Covers all directions",
+                "fill": "#3cb44b",
+                "opacity": 0.2,
+                "Radius": 0.5,
+                "Angle1": 0,
+                "Angle2": 360,
+                "gradient": true,
+                "cellType": "micro"
+            }
+        },
+        {
+            "type": "Feature",
+            "id": "poi-1",
+            "geometry": { "type": "Point", "coordinates": [9.195, 45.466] },
+            "properties": {
+                "name": "Example point of interest",
+                "description": "A place relevant to the case",
+                "fill": "#ff0000",
+                "opacity": 0.2,
+                "icon": "usr_bar",
+                "icon_category": "Hotel & Resturants"
+            }
+        }
+    ]
+}

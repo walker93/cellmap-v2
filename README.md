@@ -75,6 +75,7 @@
 [![Product Name Screen Shot][product-screenshot]](https://example.com)
 The tool is designed to let users create maps with knows cell tower locations and points of interest.
 You can add cell towers manually or by importing a CSV file.
+Map files can also be written outside the app, by a script or an AI agent: see [docs/agent-format](docs/agent-format/README.md).
 This tool can generate KML files of the GeoJSON features added to the map.
 
 <!--

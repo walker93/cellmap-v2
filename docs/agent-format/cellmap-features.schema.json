@@ -1,0 +1,182 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://github.com/walker93/cellmap-v2/docs/agent-format/cellmap-features.schema.json",
+    "title": "Cell Map Designer features",
+    "description": "The GeoJSON that Cell Map Designer opens: a .geojson file for Project > Import GeoJSON, or features.geojson inside a .cellmap project. See README.md in this folder. The schema covers shape and types; node scripts/cellmap.js validate also checks unique ids, icon names and the cell identity codes.",
+    "type": "object",
+    "required": ["type", "features"],
+    "properties": {
+        "type": { "const": "FeatureCollection" },
+        "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } }
+    },
+    "$defs": {
+        "position": {
+            "description": "[longitude, latitude] in decimal degrees (WGS84). Longitude first.",
+            "type": "array",
+            "prefixItems": [
+                { "type": "number", "minimum": -180, "maximum": 180 },
+                { "type": "number", "minimum": -90, "maximum": 90 }
+            ],
+            "minItems": 2
+        },
+        "geometry": {
+            "oneOf": [
+                {
+                    "type": "object",
+                    "required": ["type", "coordinates"],
+                    "properties": {
+                        "type": { "const": "Point" },
+                        "coordinates": { "$ref": "#/$defs/position" }
+                    }
+                },
+                {
+                    "type": "object",
+                    "required": ["type", "coordinates"],
+                    "properties": {
+                        "type": { "const": "LineString" },
+                        "coordinates": {
+                            "type": "array",
+                            "items": { "$ref": "#/$defs/position" },
+                            "minItems": 2
+                        }
+                    }
+                },
+                {
+                    "type": "object",
+                    "required": ["type", "coordinates"],
+                    "properties": {
+                        "type": { "const": "Polygon" },
+                        "coordinates": {
+                            "type": "array",
+                            "items": {
+                                "type": "array",
+                                "items": { "$ref": "#/$defs/position" },
+                                "minItems": 4
+                            },
+                            "minItems": 1
+                        }
+                    }
+                }
+            ]
+        },
+        "color": {
+            "description": "Hex colour, e.g. \"#ff0000\".",
+            "type": "string",
+            "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "feature": {
+            "type": "object",
+            "required": ["type", "id", "geometry", "properties"],
+            "properties": {
+                "type": { "const": "Feature" },
+                "id": {
+                    "description": "Required and unique in the file. Without it a cell cannot be linked to its coverage and the file fails to open.",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "geometry": { "$ref": "#/$defs/geometry" },
+                "properties": { "type": "object" }
+            },
+            "if": {
+                "properties": {
+                    "properties": {
+                        "properties": { "marker": { "const": "cell" } },
+                        "required": ["marker"]
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "geometry": { "properties": { "type": { "const": "Point" } } },
+                    "properties": { "$ref": "#/$defs/cellProperties" }
+                }
+            },
+            "else": {
+                "properties": { "properties": { "$ref": "#/$defs/poiProperties" } }
+            }
+        },
+        "cellProperties": {
+            "description": "A cell tower. Its coverage sector is not stored: the app draws it from these fields.",
+            "type": "object",
+            "required": ["marker", "fill", "opacity", "Radius", "Angle1", "Angle2"],
+            "properties": {
+                "marker": { "const": "cell" },
+                "name": { "type": "string" },
+                "description": { "type": "string" },
+                "fill": { "$ref": "#/$defs/color" },
+                "opacity": {
+                    "$ref": "#/$defs/opacity",
+                    "description": "Fill opacity of the sector; 0.2 is the usual value."
+                },
+                "Radius": {
+                    "description": "Coverage radius in kilometres. 0 draws the tower with no sector.",
+                    "type": "number",
+                    "minimum": 0
+                },
+                "Angle1": {
+                    "description": "Start bearing of the sector in degrees, clockwise from north. azimuth - beamwidth / 2.",
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                },
+                "Angle2": {
+                    "description": "End bearing of the sector in degrees, clockwise from north. azimuth + beamwidth / 2. 0 and 360 give a full circle.",
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                },
+                "gradient": {
+                    "description": "Draw the sector as a cone that fades with distance.",
+                    "type": "boolean"
+                },
+                "rings": {
+                    "description": "Draw distance rings across this cell's sector.",
+                    "type": "boolean"
+                },
+                "hidden": { "description": "Open the cell hidden.", "type": "boolean" },
+                "mcc": {
+                    "description": "Mobile Country Code, 3 digits, as a string (\"222\" for Italy).",
+                    "type": "string",
+                    "pattern": "^[0-9]{3}$"
+                },
+                "mnc": {
+                    "description": "Mobile Network Code, 2 or 3 digits, as a string: \"01\" is not \"1\". Give both mcc and mnc, or neither.",
+                    "type": "string",
+                    "pattern": "^[0-9]{2,3}$"
+                },
+                "lac": {
+                    "description": "LAC (2G/3G) or TAC (4G/5G), 0-65535, as a string.",
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                },
+                "cellId": {
+                    "description": "Cell ID, 0-268435455, as a string.",
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                },
+                "cellType": { "enum": ["macro", "micro", "pico", "femto"] }
+            },
+            "dependentRequired": { "mcc": ["mnc"], "mnc": ["mcc"] }
+        },
+        "poiProperties": {
+            "description": "A point of interest (a Point), or a measurement line or area.",
+            "type": "object",
+            "properties": {
+                "name": { "type": "string" },
+                "description": { "type": "string" },
+                "fill": { "$ref": "#/$defs/color" },
+                "opacity": { "$ref": "#/$defs/opacity" },
+                "icon": {
+                    "description": "Icon name from public/images/icons/icons.json, e.g. \"usr_bar\". List them with: node scripts/cellmap.js icons <word>.",
+                    "type": "string"
+                },
+                "icon_category": {
+                    "description": "The icon's category from the same catalogue, e.g. \"Hotel & Resturants\" (spelled as in the catalogue).",
+                    "type": "string"
+                },
+                "hidden": { "description": "Open the point hidden.", "type": "boolean" }
+            }
+        }
+    }
+}

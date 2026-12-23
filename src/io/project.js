@@ -36,16 +36,17 @@ import {
 } from '../distanceRings.js';
 import { syncDisplaySettings } from '../ui/displaySettings.js';
 
-/** Marker written into every manifest, so a random zip isn't mistaken for a project. */
-export const PROJECT_FORMAT = 'cellmap-project';
-/** The format this build writes, and the highest it knows how to read. */
-export const PROJECT_FORMAT_VERSION = 1;
-export const PROJECT_MIME = 'application/x-cellmap+zip';
-export const PROJECT_EXTENSION = '.cellmap';
+import {
+    PROJECT_FORMAT,
+    PROJECT_FORMAT_VERSION,
+    PROJECT_MIME,
+    PROJECT_EXTENSION,
+    MANIFEST_ENTRY,
+    FEATURES_ENTRY,
+    OVERLAY_DIR,
+} from './projectFormat.js';
 
-const MANIFEST_ENTRY = 'manifest.json';
-const FEATURES_ENTRY = 'features.geojson';
-const OVERLAY_DIR = 'overlays';
+export { PROJECT_FORMAT, PROJECT_FORMAT_VERSION, PROJECT_MIME, PROJECT_EXTENSION };
 
 /**
  * Everything that has to survive a save/open cycle, as one FeatureCollection.

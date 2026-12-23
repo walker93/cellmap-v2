@@ -6,6 +6,8 @@ import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 // loads JSZip 3.6 from a CDN and the dev dependency here is 3.10; the archive
 // format is the same, and this is only ever a test-time substitution.
 import JSZip from 'jszip';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 // saveProject/openProject own the file picker and the save dialog; the archive
 // itself is the part worth pinning down, so the download layer is mocked out and
@@ -432,6 +434,48 @@ describe('archive round trip', () => {
         expect(getOverlays()).toHaveLength(0);
         expect(warn).toHaveBeenCalled();
         warn.mockRestore();
+    });
+});
+
+// docs/agent-format.md tells agents and scripts how to write a project by hand.
+// These pin down that what it documents really opens: the example file, inside
+// the smallest manifest the document says is enough.
+describe('files written outside the app', () => {
+    const example = () =>
+        JSON.parse(
+            // resolved from the repo root: this suite stubs the global URL
+            readFileSync(resolve('docs/agent-format/example.geojson'), 'utf8'),
+        );
+
+    async function minimalProject(features) {
+        const zip = new JSZip();
+        zip.file('manifest.json', JSON.stringify({ format: 'cellmap-project', formatVersion: 1 }));
+        zip.file('features.geojson', JSON.stringify(features));
+        return zip.generateAsync({ type: 'blob' });
+    }
+
+    it('opens the documented example with a minimal manifest', async () => {
+        await project.loadProjectArchive(await minimalProject(example()));
+
+        expect([...drawStore.keys()].sort()).toEqual(['cell-1', 'cell-2', 'poi-1']);
+        // the show/hide filter needs properties.id equal to the feature id
+        expect(drawStore.get('cell-1').properties.id).toBe('cell-1');
+
+        const sectors = getSectors().features;
+        const forCell = (id) => sectors.filter((s) => s.properties.towerid === id);
+        expect(forCell('cell-1')).toHaveLength(1);
+        expect(forCell('cell-2').length).toBeGreaterThan(1); // a graduated cone
+        expect(forCell('poi-1')).toHaveLength(0);
+    });
+
+    it('cannot open a cell without an id, which is why the format requires one', async () => {
+        const features = example();
+        delete features.features[0].id;
+
+        // draw.add assigns an id to its own copy only; the cell in hand still has none
+        await expect(project.loadProjectArchive(await minimalProject(features))).rejects.toThrow(
+            TypeError,
+        );
     });
 });
 
